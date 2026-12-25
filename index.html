@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT GitHub Code Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8 text-slate-800">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <div class="bg-white p-6 rounded-2xl shadow border border-slate-200">
+      <h1 class="text-2xl font-black text-blue-900">Generator Kode CBT (GitHub Pages)</h1>
+      <p class="text-sm text-slate-600 mt-1">
+        Isi data sekolah pembeli, lalu klik <b>Generate index.html</b> untuk mendapatkan kode siap salin ke GitHub.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- FORM INPUT -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow border border-slate-200 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nama Sekolah</label>
+          <input id="schoolName" value="SMP Negeri 3 Ubud" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Judul Singkat (Header)</label>
+          <input id="shortTitle" value="CBT SMPN 3 UBUD" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tagline</label>
+          <input id="tagline" value="Integritas & Kejujuran" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Link Logo Sekolah (HTTPS)</label>
+          <input id="logoUrl" value="https://i.ibb.co.com/SY0R8c8/images.jpg" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">URL Web App Apps Script (/exec)</label>
+          <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Prefix Storage (Tanpa Spasi)</label>
+          <input id="storagePrefix" value="CBT_SEKOLAH" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tingkat Kelas (Pisahkan Koma)</label>
+          <input id="grades" value="7, 8, 9" class="w-full border rounded-xl p-2.5 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Daftar Kelas (Pisahkan Koma / Baris)</label>
+          <textarea id="classes" rows="3" class="w-full border rounded-xl p-2.5 text-sm">7A, 7B, 8A, 8B, 9A, 9B</textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Daftar Mapel (Pisahkan Koma / Baris)</label>
+          <textarea id="subjects" rows="4" class="w-full border rounded-xl p-2.5 text-sm">Matematika, Bahasa Indonesia, PPKN, Seni/Prakarya, PJOK, Bahasa Bali, Informatika, Bahasa Inggris, IPA, IPS, Agama Hindu, Agama Islam, Agama Protestan, Agama Katolik</textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="generateCode()" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-xl text-sm">
+            Generate index.html
+          </button>
+          <button onclick="copyOutput()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm">
+            Copy Kode
+          </button>
+          <button onclick="downloadHtml()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl text-sm">
+            Download
+          </button>
+        </div>
+      </div>
+
+      <!-- OUTPUT KODE -->
+      <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow border border-slate-200 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase text-slate-500">Hasil Kode Siap Salin ke GitHub</span>
+          <span id="statusMsg" class="text-xs font-bold text-emerald-700"></span>
+        </div>
+        <textarea id="outputCode" rows="28" class="w-full border rounded-xl p-3 font-mono text-xs bg-slate-950 text-emerald-300 flex-1" placeholder="Klik Generate index.html untuk memunculkan kode..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPSIONAL: Tempel master_index.html di sini agar generator bisa jalan offline tanpa fetch -->
+  <script type="text/plain" id="masterTemplate">
+<!-- PASTE ISI master_index.html ANDA DI SINI -->
+  </script>
+
+  <script>
+    function parseList(raw) {
+      return raw
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildClassOptions(classes) {
+      const opts = classes.map(c => `<option>${escapeHtml(c)}</option>`).join("");
+      return `<option value="">-- Pilih Kelas --</option>${opts}`;
+    }
+
+    function buildSubjectOptions(subjects) {
+      return subjects.map(m => `<option>${escapeHtml(m)}</option>`).join("");
+    }
+
+    function generateCode() {
+      const rawTemplate = document.getElementById("masterTemplate").textContent.trim();
+      if (!rawTemplate || rawTemplate.includes("PASTE ISI master_index.html")) {
+        alert("Isi dulu bagian #masterTemplate dengan kode master_index.html Anda.");
+        return;
+      }
+
+      const schoolName = document.getElementById("schoolName").value.trim() || "Sekolah";
+      const shortTitle = document.getElementById("shortTitle").value.trim() || "CBT SEKOLAH";
+      const tagline = document.getElementById("tagline").value.trim() || "Integritas & Kejujuran";
+      const logoUrl = document.getElementById("logoUrl").value.trim();
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      const storagePrefix = (document.getElementById("storagePrefix").value.trim() || "CBT_APP")
+        .replace(/[^a-zA-Z0-9_]/g, "_");
+
+      const grades = parseList(document.getElementById("grades").value).map(g => g.replace(/[^0-9]/g, "")).filter(Boolean);
+      const classes = parseList(document.getElementById("classes").value);
+      const subjects = parseList(document.getElementById("subjects").value);
+
+      const replacements = {
+        "__SCHOOL_NAME__": escapeHtml(schoolName),
+        "__SHORT_TITLE__": escapeHtml(shortTitle),
+        "__TAGLINE__": escapeHtml(tagline),
+        "__LOGO_URL__": escapeHtml(logoUrl),
+        "__GAS_URL__": gasUrl,
+        "__STORAGE_PREFIX__": storagePrefix,
+        "__GRADES_JSON__": JSON.stringify(grades.length ? grades : ["7", "8", "9"]),
+        "__CLASSES_OPTIONS__": buildClassOptions(classes),
+        "__SUBJECTS_OPTIONS__": buildSubjectOptions(subjects)
+      };
+
+      let result = rawTemplate;
+      Object.entries(replacements).forEach(([key, val]) => {
+        result = result.split(key).join(val);
+      });
+
+      document.getElementById("outputCode").value = result;
+      document.getElementById("statusMsg").textContent = "Berhasil di-generate!";
+    }
+
+    function copyOutput() {
+      const el = document.getElementById("outputCode");
+      if (!el.value.trim()) return alert("Generate kode terlebih dahulu.");
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("statusMsg").textContent = "Kode disalin ke clipboard!";
+      });
+    }
+
+    function downloadHtml() {
+      const code = document.getElementById("outputCode").value;
+      if (!code.trim()) return alert("Generate kode terlebih dahulu.");
+      const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
